@@ -1,0 +1,49 @@
+<resources>
+    <string name="app_name">Gestão de Empresas</string>
+
+    <!-- Login -->
+    <string name="login_title">Bem-vindo</string>
+    <string name="login_subtitle">Faça login para continuar</string>
+    <string name="hint_usuario">Usuário</string>
+    <string name="hint_senha">Senha</string>
+    <string name="btn_entrar">ENTRAR</string>
+    <string name="erro_login">Usuário ou senha inválidos</string>
+    <string name="erro_campos_vazios">Preencha todos os campos</string>
+
+    <!-- Lista Empresas -->
+    <string name="titulo_empresas">Empresas</string>
+    <string name="sem_empresas">Nenhuma empresa cadastrada</string>
+    <string name="btn_adicionar">Adicionar Empresa</string>
+
+    <!-- Formulário Empresa -->
+    <string name="titulo_adicionar">Nova Empresa</string>
+    <string name="titulo_editar">Editar Empresa</string>
+    <string name="hint_cnpj">CNPJ</string>
+    <string name="hint_nome_empresa">Nome da Empresa</string>
+    <string name="hint_valor_contrato">Valor do Contrato (R$)</string>
+    <string name="hint_email_empresa">E-mail da Empresa</string>
+    <string name="hint_senha_empresa">Senha da Empresa</string>
+    <string name="btn_salvar">SALVAR</string>
+    <string name="btn_cancelar">CANCELAR</string>
+    <string name="erro_cnpj">Informe o CNPJ</string>
+    <string name="erro_nome">Informe o nome da empresa</string>
+    <string name="erro_valor">Informe o valor do contrato</string>
+    <string name="erro_email">Informe o e-mail</string>
+    <string name="erro_senha">Informe a senha</string>
+    <string name="sucesso_salvar">Empresa salva com sucesso!</string>
+    <string name="sucesso_excluir">Empresa excluída com sucesso!</string>
+
+    <!-- Diálogos -->
+    <string name="dialog_excluir_titulo">Excluir Empresa</string>
+    <string name="dialog_excluir_mensagem">Tem certeza que deseja excluir esta empresa?</string>
+    <string name="dialog_sim">Sim</string>
+    <string name="dialog_nao">Não</string>
+
+    <!-- Labels -->
+    <string name="label_cnpj">CNPJ:</string>
+    <string name="label_valor">Valor:</string>
+    <string name="label_contrato">Contrato</string>
+
+    <!-- Logout -->
+    <string name="btn_logout">Sair</string>
+</resources>
