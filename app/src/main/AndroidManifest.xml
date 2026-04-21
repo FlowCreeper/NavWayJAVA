@@ -30,6 +30,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".EmpresaHomeActivity"
+            android:exported="false"
+            android:label="Log de Viagens" />
+
+        <activity
             android:name=".MainActivity"
             android:exported="false" />
             

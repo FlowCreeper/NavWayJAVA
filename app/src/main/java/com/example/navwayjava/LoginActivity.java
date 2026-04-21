@@ -47,10 +47,16 @@ public class LoginActivity extends AppCompatActivity {
 
             // 2. Tenta autenticar como Empresa (tabela empresas via email)
             if (db.authenticateCompany(inputUser, senha)) {
-                Intent intent = new Intent(this, EmpresaListActivity.class);
-                Toast.makeText(this, "Bem-vindo (Empresa)", Toast.LENGTH_SHORT).show();
-                startActivity(intent);
-                finish();
+                Empresa empresa = db.getEmpresaByEmail(inputUser);
+                if (empresa != null) {
+                    Intent intent = new Intent(this, EmpresaHomeActivity.class);
+                    intent.putExtra("EMPRESA_ID", empresa.getId());
+                    Toast.makeText(this, "Bem-vindo " + empresa.getNomeEmpresa(), Toast.LENGTH_SHORT).show();
+                    startActivity(intent);
+                    finish();
+                } else {
+                    Toast.makeText(this, "Erro ao carregar dados da empresa", Toast.LENGTH_SHORT).show();
+                }
                 return;
             }
 

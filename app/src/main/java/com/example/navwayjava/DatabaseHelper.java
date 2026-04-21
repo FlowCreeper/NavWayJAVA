@@ -12,7 +12,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "empresa_manager.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     // Tabela Usuarios
     private static final String TABLE_USUARIOS = "usuarios";
@@ -29,6 +29,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COL_VALOR_CONTRATO = "valor_contrato";
     private static final String COL_EMAIL = "email";
     private static final String COL_SENHA = "senha";
+
+    // Tabela Viagens
+    private static final String TABLE_VIAGENS = "viagens";
+    private static final String COL_VIAGEM_ID = "id";
+    private static final String COL_ID_EMPRESA = "id_empresa";
+    private static final String COL_DESTINO = "destino";
+    private static final String COL_DATA_VIAGEM = "data_viagem";
+    private static final String COL_DISTANCIA = "distancia";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -50,8 +58,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_EMAIL + " TEXT, " +
                 COL_SENHA + " TEXT)";
 
+        String createViagens = "CREATE TABLE " + TABLE_VIAGENS + " (" +
+                COL_VIAGEM_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_ID_EMPRESA + " INTEGER NOT NULL, " +
+                COL_DESTINO + " TEXT NOT NULL, " +
+                COL_DATA_VIAGEM + " TEXT NOT NULL, " +
+                COL_DISTANCIA + " REAL, " +
+                "FOREIGN KEY(" + COL_ID_EMPRESA + ") REFERENCES " + TABLE_EMPRESAS + "(" + COL_EMPRESA_ID + "))";
+
         db.execSQL(createUsuarios);
         db.execSQL(createEmpresas);
+        db.execSQL(createViagens);
 
         // Inserir usuário admin padrão
         ContentValues adminValues = new ContentValues();
@@ -63,15 +80,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        if (oldVersion < 2) {
-            try {
-                db.execSQL("ALTER TABLE " + TABLE_EMPRESAS + " ADD COLUMN " + COL_EMAIL + " TEXT");
-                db.execSQL("ALTER TABLE " + TABLE_EMPRESAS + " ADD COLUMN " + COL_SENHA + " TEXT");
-            } catch (Exception e) {
-                db.execSQL("DROP TABLE IF EXISTS " + TABLE_USUARIOS);
-                db.execSQL("DROP TABLE IF EXISTS " + TABLE_EMPRESAS);
-                onCreate(db);
-            }
+        if (oldVersion < 3) {
+            String createViagens = "CREATE TABLE " + TABLE_VIAGENS + " (" +
+                    COL_VIAGEM_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    COL_ID_EMPRESA + " INTEGER NOT NULL, " +
+                    COL_DESTINO + " TEXT NOT NULL, " +
+                    COL_DATA_VIAGEM + " TEXT NOT NULL, " +
+                    COL_DISTANCIA + " REAL, " +
+                    "FOREIGN KEY(" + COL_ID_EMPRESA + ") REFERENCES " + TABLE_EMPRESAS + "(" + COL_EMPRESA_ID + "))";
+            db.execSQL(createViagens);
         }
     }
 
@@ -213,5 +230,68 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_EMPRESA_ID + " = ?",
                 new String[]{String.valueOf(id)}
         );
+    }
+
+    public Empresa getEmpresaByEmail(String email) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query(
+                TABLE_EMPRESAS,
+                null,
+                COL_EMAIL + " = ?",
+                new String[]{email},
+                null, null, null
+        );
+
+        Empresa empresa = null;
+        if (cursor.moveToFirst()) {
+            empresa = new Empresa(
+                    cursor.getLong(cursor.getColumnIndexOrThrow(COL_EMPRESA_ID)),
+                    cursor.getString(cursor.getColumnIndexOrThrow(COL_CNPJ)),
+                    cursor.getString(cursor.getColumnIndexOrThrow(COL_NOME_EMPRESA)),
+                    cursor.getDouble(cursor.getColumnIndexOrThrow(COL_VALOR_CONTRATO)),
+                    cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL)),
+                    cursor.getString(cursor.getColumnIndexOrThrow(COL_SENHA))
+            );
+        }
+        cursor.close();
+        return empresa;
+    }
+
+    // ==================== CRUD VIAGENS ====================
+
+    public long insertViagem(Viagem viagem) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_ID_EMPRESA, viagem.getIdEmpresa());
+        values.put(COL_DESTINO, viagem.getDestino());
+        values.put(COL_DATA_VIAGEM, viagem.getDataViagem());
+        values.put(COL_DISTANCIA, viagem.getDistancia());
+        return db.insert(TABLE_VIAGENS, null, values);
+    }
+
+    public List<Viagem> getViagensByEmpresa(long empresaId) {
+        List<Viagem> viagens = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query(
+                TABLE_VIAGENS,
+                null,
+                COL_ID_EMPRESA + " = ?",
+                new String[]{String.valueOf(empresaId)},
+                null, null,
+                COL_DATA_VIAGEM + " DESC"
+        );
+
+        while (cursor.moveToNext()) {
+            Viagem viagem = new Viagem(
+                    cursor.getLong(cursor.getColumnIndexOrThrow(COL_VIAGEM_ID)),
+                    cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID_EMPRESA)),
+                    cursor.getString(cursor.getColumnIndexOrThrow(COL_DESTINO)),
+                    cursor.getString(cursor.getColumnIndexOrThrow(COL_DATA_VIAGEM)),
+                    cursor.getDouble(cursor.getColumnIndexOrThrow(COL_DISTANCIA))
+            );
+            viagens.add(viagem);
+        }
+        cursor.close();
+        return viagens;
     }
 }
